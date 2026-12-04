@@ -6,6 +6,69 @@ function App() {
 
     const [showRegister, setShowRegister] = useState(false);
 
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
+
+    async function handleLogin(e) {
+
+        e.preventDefault();
+
+        setError("");
+        setSuccess("");
+
+        const email = e.target.email.value.trim();
+        const password = e.target.password.value;
+
+        if (!email || !password) {
+            setError("Please enter email and password.");
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                "http://localhost:5000/api/auth/login",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        email,
+                        password
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                setError(data.message || "Login failed.");
+                return;
+            }
+
+            // Save JWT Token
+            sessionStorage.setItem("token", data.token);
+
+            // Save User Information
+            sessionStorage.setItem(
+                "user",
+                JSON.stringify(data.user)
+            );
+
+            setSuccess("Login successful!");
+
+            console.log("Login Response:", data);
+
+        } catch (error) {
+
+            setError("Unable to connect to server. Please try again.");
+
+        }
+    }
+
     // Registration Page
     if (showRegister) {
         return (
@@ -17,6 +80,7 @@ function App() {
 
     // Login Page
     return (
+
         <div className="login-container">
 
             <div className="login-left">
@@ -28,6 +92,7 @@ function App() {
 
                 <div className="welcome-text">
                     <h1>Manage your business smarter.</h1>
+
                     <p>
                         Everything you need to manage sales,
                         inventory and customers in one place.
@@ -50,24 +115,44 @@ function App() {
                         Sign in to your account to continue.
                     </p>
 
-                    <form>
+                    {error && (
+                        <p className="error-message">
+                            {error}
+                        </p>
+                    )}
+
+                    {success && (
+                        <p className="success-message">
+                            {success}
+                        </p>
+                    )}
+
+                    <form onSubmit={handleLogin} noValidate>
 
                         <div className="form-group">
+
                             <label>Email Address</label>
+
                             <input
                                 type="email"
+                                name="email"
                                 placeholder="Enter your email"
                                 required
                             />
+
                         </div>
 
                         <div className="form-group">
+
                             <label>Password</label>
+
                             <input
                                 type="password"
+                                name="password"
                                 placeholder="Enter your password"
                                 required
                             />
+
                         </div>
 
                         <div className="form-options">
@@ -81,7 +166,10 @@ function App() {
 
                         </div>
 
-                        <button type="submit" className="login-button">
+                        <button
+                            type="submit"
+                            className="login-button"
+                        >
                             Sign In
                         </button>
 
