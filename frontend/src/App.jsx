@@ -1,10 +1,18 @@
 
 import { useState } from "react";
 import Register from "./Register.jsx";
+import Dashboard from "./Dashboard.jsx";
 
 function App() {
 
     const [showRegister, setShowRegister] = useState(false);
+    const [user, setUser] = useState(
+    JSON.parse(sessionStorage.getItem("user") || "null")
+);
+
+const [isLoggedIn, setIsLoggedIn] = useState(
+    !!sessionStorage.getItem("token")
+);
 
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
@@ -57,6 +65,8 @@ function App() {
                 "user",
                 JSON.stringify(data.user)
             );
+            setUser(data.user);
+setIsLoggedIn(true);
 
             setSuccess("Login successful!");
 
@@ -68,7 +78,21 @@ function App() {
 
         }
     }
+// Dashboard Page
+if (isLoggedIn) {
+    return (
+        <Dashboard
+            user={user}
+            onLogout={() => {
+                sessionStorage.removeItem("token");
+                sessionStorage.removeItem("user");
 
+                setUser(null);
+                setIsLoggedIn(false);
+            }}
+        />
+    );
+}
     // Registration Page
     if (showRegister) {
         return (
