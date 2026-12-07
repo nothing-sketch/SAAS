@@ -55,4 +55,45 @@ async function createBusiness(req, res) {
     }
 }
 
-module.exports = { createBusiness };
+async function getMyBusiness(req, res) {
+
+    try {
+
+        const membership = await prisma.businessMember.findFirst({
+
+            where: {
+                userId: req.user.userId
+            },
+
+            include: {
+                business: true
+            }
+
+        });
+
+        if (!membership) {
+            return res.status(404).json({
+                status: "error",
+                message: "No business found."
+            });
+        }
+
+        res.status(200).json({
+            status: "success",
+            business: membership.business
+        });
+
+    } catch (error) {
+
+        console.log(error);
+
+        res.status(500).json({
+            status: "error",
+            message: "Failed to load business information."
+        });
+
+    }
+}
+
+
+module.exports = { createBusiness, getMyBusiness };
