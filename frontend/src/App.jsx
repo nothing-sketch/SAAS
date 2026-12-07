@@ -85,13 +85,19 @@ function App() {
 
     // Business Creation Function
     
+
 async function handleBusinessCreate(e) {
 
     e.preventDefault();
 
     const name = e.target.businessName.value.trim();
+    const businessType = e.target.businessType.value;
+    const platform = e.target.platform.value;
+    const address = e.target.address.value.trim();
+    const contactNumber = e.target.contactNumber.value.trim();
 
-    if (name === "") {
+    if (!name || !businessType || !platform || !address || !contactNumber) {
+        alert("Please fill in all fields.");
         return;
     }
 
@@ -108,7 +114,11 @@ async function handleBusinessCreate(e) {
                 },
 
                 body: JSON.stringify({
-                    name: name
+                    name,
+                    businessType,
+                    platform,
+                    address,
+                    contactNumber
                 })
             }
         );
@@ -132,6 +142,7 @@ async function handleBusinessCreate(e) {
 
     }
 }
+
 
 
     // Logout Function

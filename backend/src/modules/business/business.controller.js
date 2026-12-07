@@ -6,6 +6,10 @@ async function createBusiness(req, res) {
     try {
 
         const name = req.body.name;
+        const businessType = req.body.businessType;
+        const platform = req.body.platform;
+        const address = req.body.address;
+        const contactNumber = req.body.contactNumber;
 
         if (!name || name.trim() === "") {
             return res.status(400).json({
@@ -18,6 +22,10 @@ async function createBusiness(req, res) {
 
             data: {
                 name: name.trim(),
+                businessType: businessType,
+                platform: platform,
+                address: address,
+                contactNumber: contactNumber,
 
                 members: {
                     create: {
