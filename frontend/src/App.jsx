@@ -84,20 +84,55 @@ function App() {
     }
 
     // Business Creation Function
-    function handleBusinessCreate(e) {
+    
+async function handleBusinessCreate(e) {
 
-        e.preventDefault();
+    e.preventDefault();
 
-        const name = e.target.businessName.value.trim();
+    const name = e.target.businessName.value.trim();
 
-        if (name === "") {
+    if (name === "") {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:5000/api/business",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + sessionStorage.getItem("token")
+                },
+
+                body: JSON.stringify({
+                    name: name
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.message || "Business creation failed.");
             return;
         }
 
-        sessionStorage.setItem("businessName", name);
+        sessionStorage.setItem("businessName", data.business.name);
 
-        setBusinessName(name);
+        setBusinessName(data.business.name);
+
+        alert("Business created successfully!");
+
+    } catch (error) {
+
+        alert("Unable to connect to server.");
+
     }
+}
+
 
     // Logout Function
     function handleLogout() {
