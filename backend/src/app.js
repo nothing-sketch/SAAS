@@ -2,12 +2,14 @@
 const express = require("express");
 const cors = require("cors");
 const authRoutes = require("./modules/auth/auth.routes");
+const businessRoutes = require("./modules/business/business.routes");
 const app = express();
 
 // Middleware
 app.use(cors());
 app.use(express.json());
 app.use("/api/auth", authRoutes);
+app.use("/api/business", businessRoutes);
 
 // Home route
 app.get("/", (req, res) => {
