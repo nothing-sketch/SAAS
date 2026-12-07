@@ -2,21 +2,28 @@
 import { useState } from "react";
 import Register from "./Register.jsx";
 import Dashboard from "./Dashboard.jsx";
+import Business from "./Business.jsx";
 
 function App() {
 
     const [showRegister, setShowRegister] = useState(false);
-    const [user, setUser] = useState(
-    JSON.parse(sessionStorage.getItem("user") || "null")
-);
 
-const [isLoggedIn, setIsLoggedIn] = useState(
-    !!sessionStorage.getItem("token")
-);
+    const [user, setUser] = useState(
+        JSON.parse(sessionStorage.getItem("user") || "null")
+    );
+
+    const [isLoggedIn, setIsLoggedIn] = useState(
+        !!sessionStorage.getItem("token")
+    );
+
+    const [businessName, setBusinessName] = useState(
+        sessionStorage.getItem("businessName") || ""
+    );
 
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
+    // Login Function
     async function handleLogin(e) {
 
         e.preventDefault();
@@ -57,20 +64,17 @@ const [isLoggedIn, setIsLoggedIn] = useState(
                 return;
             }
 
-            // Save JWT Token
             sessionStorage.setItem("token", data.token);
 
-            // Save User Information
             sessionStorage.setItem(
                 "user",
                 JSON.stringify(data.user)
             );
+
             setUser(data.user);
-setIsLoggedIn(true);
+            setIsLoggedIn(true);
 
             setSuccess("Login successful!");
-
-            console.log("Login Response:", data);
 
         } catch (error) {
 
@@ -78,23 +82,55 @@ setIsLoggedIn(true);
 
         }
     }
-// Dashboard Page
-if (isLoggedIn) {
-    return (
-        <Dashboard
-            user={user}
-            onLogout={() => {
-                sessionStorage.removeItem("token");
-                sessionStorage.removeItem("user");
 
-                setUser(null);
-                setIsLoggedIn(false);
-            }}
-        />
-    );
-}
+    // Business Creation Function
+    function handleBusinessCreate(e) {
+
+        e.preventDefault();
+
+        const name = e.target.businessName.value.trim();
+
+        if (name === "") {
+            return;
+        }
+
+        sessionStorage.setItem("businessName", name);
+
+        setBusinessName(name);
+    }
+
+    // Logout Function
+    function handleLogout() {
+
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
+
+        setUser(null);
+        setIsLoggedIn(false);
+    }
+
+    // Business Creation Page
+    if (isLoggedIn && businessName === "") {
+
+        return (
+            <Business onCreate={handleBusinessCreate} />
+        );
+    }
+
+    // Dashboard Page
+    if (isLoggedIn && businessName !== "") {
+
+        return (
+            <Dashboard
+                user={user}
+                onLogout={handleLogout}
+            />
+        );
+    }
+
     // Registration Page
     if (showRegister) {
+
         return (
             <Register
                 onLoginClick={() => setShowRegister(false)}
