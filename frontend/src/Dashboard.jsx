@@ -1,5 +1,53 @@
 
+import { useState, useEffect } from "react";
+
 function Dashboard({ user, onLogout }) {
+
+    const [business, setBusiness] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    // Load Business Information
+    useEffect(() => {
+
+        async function loadBusiness() {
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost:5000/api/business/my-business",
+                    {
+                        headers: {
+                            "Authorization": "Bearer " + sessionStorage.getItem("token")
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+
+                    setError(data.message || "Failed to load business information.");
+                    return;
+
+                }
+
+                setBusiness(data.business);
+
+            } catch (error) {
+
+                setError("Unable to load business information.");
+
+            } finally {
+
+                setLoading(false);
+
+            }
+        }
+
+        loadBusiness();
+
+    }, []);
 
     return (
 
@@ -15,10 +63,7 @@ function Dashboard({ user, onLogout }) {
 
                 <nav className="dashboard-nav">
 
-                    <a className="active" href="#">
-                        Dashboard
-                    </a>
-
+                    <a className="active" href="#">Dashboard</a>
                     <a href="#">Sales & Orders</a>
                     <a href="#">Inventory</a>
                     <a href="#">Customers</a>
@@ -49,11 +94,13 @@ function Dashboard({ user, onLogout }) {
                     </div>
 
                     <div className="dashboard-user">
+
                         <div className="user-avatar">
                             {user?.name?.charAt(0).toUpperCase() || "U"}
                         </div>
 
                         <span>{user?.name || "User"}</span>
+
                     </div>
 
                 </header>
@@ -68,6 +115,49 @@ function Dashboard({ user, onLogout }) {
                     <p>
                         Here's an overview of your business today.
                     </p>
+
+                </section>
+
+                {/* Business Information */}
+                <section className="dashboard-activity">
+
+                    <h2>Business Information</h2>
+
+                    {loading && (
+                        <p>Loading business information...</p>
+                    )}
+
+                    {error && (
+                        <p>{error}</p>
+                    )}
+
+                    {business && (
+
+                        <div className="activity-empty">
+
+                            <p>
+                                <strong>Business Name:</strong> {business.name}
+                            </p>
+
+                            <p>
+                                <strong>Business Type:</strong> {business.businessType || "Not provided"}
+                            </p>
+
+                            <p>
+                                <strong>Platform:</strong> {business.platform || "Not provided"}
+                            </p>
+
+                            <p>
+                                <strong>Address:</strong> {business.address || "Not provided"}
+                            </p>
+
+                            <p>
+                                <strong>Contact Number:</strong> {business.contactNumber || "Not provided"}
+                            </p>
+
+                        </div>
+
+                    )}
 
                 </section>
 

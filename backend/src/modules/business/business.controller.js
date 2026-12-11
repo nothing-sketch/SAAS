@@ -55,14 +55,23 @@ async function createBusiness(req, res) {
     }
 }
 
+
+// Get Latest Business
 async function getMyBusiness(req, res) {
 
     try {
+
+        console.log("1. Business API called");
+        console.log("2. User ID:", req.user.userId);
 
         const membership = await prisma.businessMember.findFirst({
 
             where: {
                 userId: req.user.userId
+            },
+
+            orderBy: {
+                createdAt: "desc"
             },
 
             include: {
@@ -71,23 +80,30 @@ async function getMyBusiness(req, res) {
 
         });
 
+        console.log("3. Database query completed");
+        console.log("4. Membership:", membership);
+
         if (!membership) {
+
             return res.status(404).json({
                 status: "error",
                 message: "No business found."
             });
+
         }
 
-        res.status(200).json({
+        return res.status(200).json({
+
             status: "success",
             business: membership.business
+
         });
 
     } catch (error) {
 
-        console.log(error);
+        console.log("Business API Error:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             status: "error",
             message: "Failed to load business information."
         });
@@ -96,4 +112,7 @@ async function getMyBusiness(req, res) {
 }
 
 
-module.exports = { createBusiness, getMyBusiness };
+module.exports = {
+    createBusiness,
+    getMyBusiness
+};
