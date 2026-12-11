@@ -134,5 +134,54 @@ async function createOrder(req, res) {
 }
 
 module.exports = {
-    createOrder
+    createOrder,
+    getAllOrders
 };
+// Get All Orders
+async function getAllOrders(req, res) {
+    try {
+        // Find user's business
+        const membership = await prisma.businessMember.findFirst({
+            where: {
+                userId: req.user.userId
+            },
+            orderBy: {
+                createdAt: "desc"
+            }
+        });
+
+        if (!membership) {
+            return res.status(404).json({
+                status: "error",
+                message: "No business found."
+            });
+        }
+
+        // Get all orders
+        const orders = await prisma.order.findMany({
+            where: {
+                businessId: membership.businessId
+            },
+            include: {
+                items: true
+            },
+            orderBy: {
+                createdAt: "desc"
+            }
+        });
+
+        return res.status(200).json({
+            status: "success",
+            totalOrders: orders.length,
+            orders
+        });
+
+    } catch (error) {
+        console.log("Get Orders Error:", error);
+
+        return res.status(500).json({
+            status: "error",
+            message: "Failed to load orders."
+        });
+    }
+}
